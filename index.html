@@ -17,13 +17,14 @@ a.go{display:inline-block;background:var(--hi);color:#12303e;font-weight:700;bor
 <header><img src="icon-192.png" alt=""><h1>Willy FM</h1><button class="chip" id="sb" style="margin-left:auto">🔎 Buscar</button></header>
 <div id="srch" style="display:none;padding:0 16px 16px"><input id="q" placeholder="Nombre de la emisora (ej. Rock FM)" style="width:70%;padding:10px;border-radius:10px;border:0"> <button class="chip" id="go">Buscar</button><div id="res" style="margin-top:10px"></div></div>
 <div id="list"></div>
-<div id="bar"><div id="now">Elige una emisora</div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
+<div id="bar"><div id="now">Elige una emisora</div><div id="ctl" style="display:flex;gap:8px;margin:6px 0"><button class="chip" id="ls">☰ Emisoras</button><button class="chip" id="bk">⏮ Anterior</button><button class="chip" id="pp">⏸ Pausa</button><button class="chip" id="stp">⏹ Parar</button></div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
 <script src="stations.js"></script>
 <script>
 const $=id=>document.getElementById(id),au=$('au');let cur=null,loc=null;
 STATIONS.forEach((s,i)=>{const b=document.createElement('button');b.className='st';b.id='s'+i;
 b.innerHTML=s.n+'<small>'+(s.stream?'directo':'vía su web')+(s.locales?' · locales':'')+'</small>';b.onclick=()=>pick(i,null);$('list').appendChild(b)});
-function pick(i,j){cur=i;loc=j;const s=STATIONS[i],t=j==null?s:s.locales[j];
+const hist=[];
+function pick(i,j){cur=i;loc=j;hist.push([i,j]);const s=STATIONS[i],t=j==null?s:s.locales[j];
 try{localStorage.setItem('last',JSON.stringify([i,j]))}catch(e){}
 document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));$('s'+i).classList.add('on');
 $('now').textContent=t.n;$('msg').textContent='';$('act').innerHTML='';au.pause();
@@ -55,5 +56,14 @@ b2.onclick=()=>{const t='stream:"'+x.url_resolved+'"';(navigator.clipboard?navig
 R.appendChild(row)})}catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}}
 $('go').onclick=()=>{const q=$('q').value.trim();if(q)search(q)};
 function openSearch(q,cc){$('srch').style.display='block';$('q').value=q;search(q,cc);$('srch').scrollIntoView({behavior:'smooth'})}
+
+$('bk').onclick=()=>{hist.pop();const q=hist.pop();if(q)pick(q[0],q[1]);else{au.pause();$('msg').textContent='No hay emisora anterior.'}};
+$('pp').onclick=()=>{if(!au.src)return;if(au.paused){au.src=au.src;au.play().catch(()=>{})}else au.pause()};
+function toList(){$('srch').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+$('ls').onclick=toList;
+$('stp').onclick=()=>{au.pause();au.removeAttribute('src');au.load();$('pp').textContent='⏸ Pausa';
+document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));$('now').textContent='Elige una emisora';$('locs').innerHTML='';$('act').innerHTML='';$('msg').textContent='';toList()};
+au.addEventListener('pause',()=>{if(au.src)$('pp').textContent='▶ Seguir'});
+au.addEventListener('playing',()=>{$('pp').textContent='⏸ Pausa'});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
