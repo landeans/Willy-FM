@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Onda Radio</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#245268">
+<title>Willy FM</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#245268">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#245268;--card:#1b3f50;--hi:#f2b84b;--tx:#eef4f7}
@@ -14,7 +14,8 @@ header{display:flex;align-items:center;gap:12px;padding:16px}header img{width:48
 .chip{background:var(--card);color:var(--tx);border:1px solid var(--hi);border-radius:20px;padding:8px 14px;cursor:pointer}.chip.on{background:var(--hi);color:#12303e}
 a.go{display:inline-block;background:var(--hi);color:#12303e;font-weight:700;border-radius:20px;padding:8px 16px;text-decoration:none;margin-top:6px}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><h1>Onda Radio</h1></header>
+<header><img src="icon-192.png" alt=""><h1>Willy FM</h1><button class="chip" id="sb" style="margin-left:auto">🔎 Buscar</button></header>
+<div id="srch" style="display:none;padding:0 16px 16px"><input id="q" placeholder="Nombre de la emisora (ej. Rock FM)" style="width:70%;padding:10px;border-radius:10px;border:0"> <button class="chip" id="go">Buscar</button><div id="res" style="margin-top:10px"></div></div>
 <div id="list"></div>
 <div id="bar"><div id="now">Elige una emisora</div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
 <script src="stations.js"></script>
@@ -33,5 +34,17 @@ if(t.stream){au.src=t.stream;au.play().catch(()=>fallback(t));au.onerror=()=>fal
 function fallback(t,plain){$('msg').textContent=plain?'Esta emisora suena desde su web oficial:':'No permite reemitir aquí. Escúchala desde su web:';
 $('act').innerHTML='<a class="go" target="_blank" rel="noopener" href="'+t.web+'">▶ Abrir '+t.n+'</a>'}
 try{const l=JSON.parse(localStorage.getItem('last'));if(l&&STATIONS[l[0]])pick(l[0],l[1])}catch(e){}
+
+$('sb').onclick=()=>{const s=$('srch');s.style.display=s.style.display=='none'?'block':'none'};
+$('go').onclick=async()=>{const q=$('q').value.trim();if(!q)return;const R=$('res');R.textContent='Buscando…';
+try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=25&order=clickcount&reverse=true&name='+encodeURIComponent(q));
+const d=(await r.json()).filter(x=>(x.url_resolved||'').startsWith('https://'));R.innerHTML='';
+if(!d.length){R.textContent='Sin resultados con enlace seguro (https).';return}
+d.forEach(x=>{const row=document.createElement('div');row.style.cssText='background:#1b3f50;border-radius:10px;padding:10px;margin-bottom:8px';
+row.innerHTML='<b>'+x.name+'</b> <small>('+(x.countrycode||'')+')</small><br><button class="chip">▶ Probar</button> <button class="chip">Copiar línea</button> <small class="ok"></small>';
+const [b1,b2]=row.querySelectorAll('button'),ok=row.querySelector('.ok');
+b1.onclick=()=>{au.src=x.url_resolved;au.play().then(()=>ok.textContent='✔ suena').catch(()=>ok.textContent='✘ no suena');au.onerror=()=>ok.textContent='✘ no suena';$('now').textContent='Prueba: '+x.name};
+b2.onclick=()=>{const t='stream:"'+x.url_resolved+'"';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok.textContent='copiado').catch(()=>prompt('Copia esto:',t))};
+R.appendChild(row)})}catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
