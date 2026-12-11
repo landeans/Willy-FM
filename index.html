@@ -30,21 +30,30 @@ $('now').textContent=t.n;$('msg').textContent='';$('act').innerHTML='';au.pause(
 const L=$('locs');L.innerHTML='';
 if(s.locales){const m=document.createElement('button');m.className='chip'+(j==null?' on':'');m.textContent='Cadena / cabecera';m.onclick=()=>pick(i,null);L.appendChild(m);
 s.locales.forEach((l,k)=>{const c=document.createElement('button');c.className='chip'+(j===k?' on':'');c.textContent=l.n;c.onclick=()=>pick(i,k);L.appendChild(c)})}
-if(t.stream){au.src=t.stream;au.play().catch(()=>fallback(t));au.onerror=()=>fallback(t)}else fallback(t,true)}
-function fallback(t,plain){$('msg').textContent=plain?'Esta emisora suena desde su web oficial:':'No permite reemitir aquí. Escúchala desde su web:';
+const mo=document.createElement('button');mo.className='chip';mo.textContent='🔎 Más de '+s.n;mo.onclick=()=>openSearch(s.n,'ES');L.appendChild(mo);
+if(t.stream){let c=null;try{c=localStorage.getItem('resc:'+t.n)}catch(e){}play(t,[t.stream,t.stream2,c].filter(Boolean))}else fallback(t,true)}
+function play(t,u,resc){if(!u.length)return resc?fallback(t):rescue(t);const next=()=>play(t,u.slice(1),resc);au.onerror=next;au.src=u[0];
+au.play().then(()=>{if(resc){$('msg').textContent='';try{localStorage.setItem('resc:'+t.n,u[0])}catch(e){}}}).catch(next)}
+async function rescue(t){$('msg').textContent='Buscando enlace nuevo…';try{const q=t.q||t.n,w=q.toLowerCase().split(/\s+/);
+const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=15&order=clickcount&reverse=true&countrycode='+(t.cc||'ES')+'&name='+encodeURIComponent(q));
+const d=(await r.json()).filter(x=>(x.url_resolved||'').startsWith('https://')&&w.every(k=>x.name.toLowerCase().includes(k)));
+play(t,d.map(x=>x.url_resolved),true)}catch(e){fallback(t)}}
+function fallback(t,plain){if(!plain)openSearch(t.q||t.n,t.cc||'ES');$('msg').textContent=plain?'Esta emisora suena desde su web oficial:':'No permite reemitir aquí. Escúchala desde su web:';
 $('act').innerHTML='<a class="go" target="_blank" rel="noopener" href="'+t.web+'">▶ Abrir '+t.n+'</a>'}
 try{const l=JSON.parse(localStorage.getItem('last'));if(l&&STATIONS[l[0]])pick(l[0],l[1])}catch(e){}
 
 $('sb').onclick=()=>{const s=$('srch');s.style.display=s.style.display=='none'?'block':'none'};
-$('go').onclick=async()=>{const q=$('q').value.trim();if(!q)return;const R=$('res');R.textContent='Buscando…';
-try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=25&order=clickcount&reverse=true&name='+encodeURIComponent(q));
-const d=(await r.json()).filter(x=>(x.url_resolved||'').startsWith('https://'));R.innerHTML='';
+async function search(q,cc){const R=$('res');R.textContent='Buscando…';
+try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=25&order=clickcount&reverse=true'+(cc?'&countrycode='+cc:'')+'&name='+encodeURIComponent(q));
+const d=(await r.json()).filter(x=>(x.url_resolved||'').startsWith('https://'));R.innerHTML='<div style="margin-bottom:8px;opacity:.85">Resultados para «'+q+'»'+(cc?' ('+cc+')':'')+'</div>';
 if(!d.length){R.textContent='Sin resultados con enlace seguro (https).';return}
 d.forEach(x=>{const row=document.createElement('div');row.style.cssText='background:#1b3f50;border-radius:10px;padding:10px;margin-bottom:8px';
 row.innerHTML='<b>'+x.name+'</b> <small>('+(x.countrycode||'')+')</small><br><button class="chip">▶ Probar</button> <button class="chip">Copiar línea</button> <small class="ok"></small>';
 const [b1,b2]=row.querySelectorAll('button'),ok=row.querySelector('.ok');
 b1.onclick=()=>{au.src=x.url_resolved;au.play().then(()=>ok.textContent='✔ suena').catch(()=>ok.textContent='✘ no suena');au.onerror=()=>ok.textContent='✘ no suena';$('now').textContent='Prueba: '+x.name};
 b2.onclick=()=>{const t='stream:"'+x.url_resolved+'"';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok.textContent='copiado').catch(()=>prompt('Copia esto:',t))};
-R.appendChild(row)})}catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}};
+R.appendChild(row)})}catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}}
+$('go').onclick=()=>{const q=$('q').value.trim();if(q)search(q)};
+function openSearch(q,cc){$('srch').style.display='block';$('q').value=q;search(q,cc);$('srch').scrollIntoView({behavior:'smooth'})}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
