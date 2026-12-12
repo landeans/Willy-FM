@@ -60,7 +60,7 @@ const PRI={mp3:0,aac:1,stream:2,m3u8:3};
 const urls=ch=>(ch.options||[]).filter(o=>/^https:\/\//.test(o.url)).sort((a,b)=>(PRI[a.format]??4)-(PRI[b.format]??4)).map(o=>o.url);
 function applyJSON(j){const all=[];(j.countries||[]).filter(c=>c.name==='Spain').forEach(c=>(c.ambits||[]).forEach(a=>(a.channels||[]).forEach(ch=>all.push({ch,amb:a.name}))));
 STATIONS.forEach(s=>{const key=(s.jn||s.n).toLowerCase(),m=all.find(x=>x.ch.name.toLowerCase()===key);
-if(m){const u=urls(m.ch).filter(x=>x!==s.stream);if(!s.stream&&u[0])s.stream=u.shift();if(!s.stream2&&u[0])s.stream2=u[0]}
+if(m){const u=urls(m.ch).filter(x=>x!==s.stream);if(s.pri==='json'&&u[0]){if(s.stream)s.stream2=s.stream;s.stream=u[0]}else{if(!s.stream&&u[0])s.stream=u.shift();if(!s.stream2&&u[0])s.stream2=u[0]}}
 const have=new Set((s.locales||[]).map(l=>l.n.toLowerCase())),add=[];
 (s.pre||[]).forEach(p=>all.forEach(x=>{const nm=x.ch.name,lo=nm.toLowerCase();if(lo.startsWith(p.toLowerCase())&&lo!==key&&!have.has(lo)){const u=urls(x.ch);add.push({n:nm,web:x.ch.web||s.web,stream:u[0]||'',stream2:u[1]||'',amb:x.amb});have.add(lo)}}));
 s.locales=add.concat(s.locales||[])})}
