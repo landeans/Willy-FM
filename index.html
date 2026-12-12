@@ -15,10 +15,13 @@ header{display:flex;align-items:center;gap:12px;padding:16px}header img{width:48
 a.go{display:inline-block;background:var(--hi);color:#12303e;font-weight:700;border-radius:20px;padding:8px 16px;text-decoration:none;margin-top:6px}
 #lp{display:none;position:fixed;left:0;right:0;max-height:55vh;overflow:auto;background:#12303e;border-top:2px solid var(--hi);padding:12px 16px}
 #lq{width:75%;padding:10px;border-radius:10px;border:0}
+details{background:#1b3f50;border-radius:12px;margin-bottom:8px;padding:0 12px}summary{padding:12px 0;font-weight:700;cursor:pointer}details .w{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
 #cred{font-size:.75rem;opacity:.6;padding:16px;text-align:center}#cred a{color:var(--tx)}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><h1>Willy FM</h1><span style="margin-left:auto;display:flex;gap:8px"><button class="chip" id="wb">🌍 Mundo</button><button class="chip" id="sb">🔎 Buscar</button></span></header>
+<header><img src="icon-192.png" alt=""><h1>Willy FM</h1></header>
+<nav style="display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap"><button class="chip" id="eb"><svg width="22" height="15" viewBox="0 0 3 2" style="vertical-align:-2px;border-radius:2px"><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg> España</button><button class="chip" id="wb">🌍 Mundo</button><button class="chip" id="sb">🔎 Buscar</button></nav>
 <div id="srch" style="display:none;padding:0 16px 16px"><input id="q" placeholder="Nombre de la emisora (ej. Rock FM)" style="width:70%;padding:10px;border-radius:10px;border:0"> <button class="chip" id="go">Buscar</button><div id="res" style="margin-top:10px"></div></div>
+<div id="spain" style="display:none;padding:0 16px 16px"><input id="eq" placeholder="Filtrar emisoras de España (ej. Sevilla)" style="width:100%;padding:10px;border-radius:10px;border:0"><div id="er" style="margin-top:10px"></div></div>
 <div id="world" style="display:none;padding:0 16px 16px"><select id="wc" style="padding:10px;border-radius:10px;border:0;width:100%"><option value="">Elige un país…</option></select><input id="wq" placeholder="Filtrar por nombre (opcional)" style="width:100%;padding:10px;border-radius:10px;border:0;margin-top:8px"><div id="wr" style="margin-top:10px"></div></div>
 <div id="list"></div>
 <div id="cred">Emisoras locales: lista abierta de <a href="https://www.tdtchannels.com" target="_blank" rel="noopener">TDTChannels</a> y directorio <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. ↗ = se escucha desde la web de la emisora.</div>
@@ -26,7 +29,10 @@ a.go{display:inline-block;background:var(--hi);color:#12303e;font-weight:700;bor
 <div id="bar"><div id="now">Elige una emisora</div><div id="ctl" style="display:flex;gap:8px;margin:6px 0"><button class="chip" id="ls">☰ Emisoras</button><button class="chip" id="bk">⏮ Anterior</button><button class="chip" id="pp">⏸ Pausa</button><button class="chip" id="stp">⏹ Parar</button></div><div id="vr" style="display:flex;align-items:center;gap:10px;margin:2px 0 6px"><span>🔈</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="flex:1;accent-color:#f2b84b"><span>🔊</span></div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
 <script src="stations.js"></script>
 <script>
-const $=id=>document.getElementById(id),au=$('au'),hist=[],RB='https://de1.api.radio-browser.info';
+const $=id=>document.getElementById(id),au=$('au'),hist=[],SP=[],RB='https://de1.api.radio-browser.info';
+const PN=['spain','world','srch'];
+function show(id){PN.forEach(x=>$(x).style.display=x===id?'block':'none')}
+function toggle(id){show($(id).style.display==='block'?'':id)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderList(){$('list').innerHTML='';STATIONS.forEach((s,i)=>{const b=document.createElement('button');b.className='st';b.id='s'+i;
 const n=(s.locales||[]).length;b.innerHTML=s.n+'<small>'+(s.stream?'directo':'vía su web')+(n?' · '+n+' locales':'')+'</small>';b.onclick=()=>pick(i,null);$('list').appendChild(b)})}
@@ -65,11 +71,14 @@ STATIONS.forEach(s=>{const key=(s.jn||s.n).toLowerCase(),m=all.find(x=>x.ch.name
 if(m){const u=urls(m.ch).filter(x=>x!==s.stream);if(s.pri==='json'&&u[0]){if(s.stream)s.stream2=s.stream;s.stream=u[0]}else{if(!s.stream&&u[0])s.stream=u.shift();if(!s.stream2&&u[0])s.stream2=u[0]}}
 const have=new Set((s.locales||[]).map(l=>l.n.toLowerCase())),add=[];
 (s.pre||[]).forEach(p=>all.forEach(x=>{const nm=x.ch.name,lo=nm.toLowerCase();if(lo.startsWith(p.toLowerCase())&&lo!==key&&!have.has(lo)){const u=urls(x.ch);add.push({n:nm,web:x.ch.web||s.web,stream:u[0]||'',stream2:u[1]||'',amb:x.amb});have.add(lo)}}));
-s.locales=add.concat(s.locales||[])})}
+s.locales=add.concat(s.locales||[])});
+const used=new Set(),g={};STATIONS.forEach(s=>{used.add((s.jn||s.n).toLowerCase());used.add(s.n.toLowerCase());(s.locales||[]).forEach(l=>used.add(l.n.toLowerCase()))});
+all.forEach(x=>{if(used.has(x.ch.name.toLowerCase()))return;const u=urls(x.ch);(g[x.amb]=g[x.amb]||[]).push({n:x.ch.name,web:x.ch.web||'',stream:u[0]||'',stream2:u[1]||''})});
+SP=Object.keys(g).map(a=>({a,c:g[a]}))}
 async function loadJSON(){for(const u of ['radio.json','https://www.tdtchannels.com/lists/radio.json']){try{const r=await fetch(u);if(r.ok){applyJSON(await r.json());return}}catch(e){}}}
 function restore(){try{const l=JSON.parse(localStorage.getItem('last'));if(l&&STATIONS[l[0]]){let j=null;if(typeof l[1]==='string'){j=(STATIONS[l[0]].locales||[]).findIndex(x=>x.n===l[1]);if(j<0)j=null}pick(l[0],j)}}catch(e){}}
 /* ---- buscador ---- */
-$('sb').onclick=()=>{const s=$('srch');s.style.display=s.style.display=='none'?'block':'none'};
+$('sb').onclick=()=>toggle('srch');
 async function search(q,cc){const R=$('res');R.textContent='Buscando…';
 try{const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?hidebroken=true&limit=25&order=clickcount&reverse=true'+(cc?'&countrycode='+cc:'')+'&name='+encodeURIComponent(q));
 const d=(await r.json()).filter(x=>(x.url_resolved||'').startsWith('https://'));
@@ -82,12 +91,22 @@ b1.onclick=()=>{au.src=x.url_resolved;au.play().then(()=>ok.textContent='✔ sue
 b2.onclick=()=>{const t='stream:"'+x.url_resolved+'"';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>ok.textContent='copiado').catch(()=>prompt('Copia esto:',t))};
 R.appendChild(row)})}catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}}
 $('go').onclick=()=>{const q=$('q').value.trim();if(q)search(q)};
-function openSearch(q,cc){$('lp').style.display='none';$('srch').style.display='block';$('q').value=q;search(q,cc);$('srch').scrollIntoView({behavior:'smooth'})}
+function openSearch(q,cc){$('lp').style.display='none';show('srch');$('q').value=q;search(q,cc);$('srch').scrollIntoView({behavior:'smooth'})}
 
+
+/* ---- españa ---- */
+function renderSpain(){const f=$('eq').value.trim().toLowerCase(),R=$('er');R.innerHTML='';
+if(!SP.length){R.textContent='La lista de España no está disponible ahora mismo.';return}
+let any=false;SP.forEach(g=>{const gm=f&&g.a.toLowerCase().includes(f),list=g.c.filter(c=>!f||gm||c.n.toLowerCase().includes(f));if(!list.length)return;any=true;
+const d=document.createElement('details');if(f)d.open=true;const s=document.createElement('summary');s.textContent=g.a+' ('+list.length+')';d.appendChild(s);
+const w=document.createElement('div');w.className='w';
+list.slice().sort((x,y)=>x.n.localeCompare(y.n,'es')).forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.n+(c.stream?'':' ↗');b.onclick=()=>playExtra(c);w.appendChild(b)});
+d.appendChild(w);R.appendChild(d)});if(!any)R.textContent='Sin coincidencias.'}
+$('eb').onclick=()=>{toggle('spain');renderSpain()};$('eq').oninput=renderSpain;
 /* ---- mundo ---- */
 let wLoaded=false,wt;
-$('wb').onclick=async()=>{const w=$('world');w.style.display=w.style.display=='none'?'block':'none';
-if(w.style.display=='block'&&!wLoaded){wLoaded=true;try{const r=await fetch(RB+'/json/countries?hidebroken=true');
+$('wb').onclick=async()=>{toggle('world');
+if($('world').style.display=='block'&&!wLoaded){wLoaded=true;try{const r=await fetch(RB+'/json/countries?hidebroken=true');
 const d=(await r.json()).filter(c=>c.iso_3166_1&&c.stationcount>0),dn=new Intl.DisplayNames(['es'],{type:'region'});
 const nm=c=>{try{return dn.of(c.iso_3166_1)}catch(e){return c.name}};
 d.sort((a,b)=>nm(a).localeCompare(nm(b),'es')).forEach(c=>{const o=document.createElement('option');o.value=c.iso_3166_1;o.textContent=nm(c)+' ('+c.stationcount+')';$('wc').appendChild(o)})}
@@ -102,11 +121,11 @@ b.onclick=()=>playExtra({n:x.name,web:x.homepage||'',stream:x.url_resolved,cc:x.
 catch(e){R.textContent='No se pudo buscar. Revisa la conexión.'}}
 $('wc').onchange=worldGo;$('wq').oninput=()=>{clearTimeout(wt);wt=setTimeout(worldGo,500)};
 function playExtra(t){document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));$('lp').style.display='none';$('now').textContent=t.n;$('msg').textContent='';$('act').innerHTML='';$('locs').innerHTML='';au.pause();
-let c=null;try{c=localStorage.getItem('resc:'+t.n)}catch(e){}play(t,[t.stream,c].filter(Boolean))}
+let c=null;try{c=localStorage.getItem('resc:'+t.n)}catch(e){}if(t.stream)play(t,[t.stream,t.stream2,c].filter(Boolean));else fallback(t,true)}
 /* ---- controles ---- */
 $('bk').onclick=()=>{hist.pop();const q=hist.pop();if(q)pick(q[0],q[1]);else{au.pause();$('msg').textContent='No hay emisora anterior.'}};
 $('pp').onclick=()=>{if(!au.src)return;if(au.paused){au.src=au.src;au.play().catch(()=>{})}else au.pause()};
-function toList(){$('srch').style.display='none';$('world').style.display='none';$('lp').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+function toList(){show('');$('lp').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
 $('ls').onclick=toList;
 $('stp').onclick=()=>{au.pause();au.removeAttribute('src');au.load();$('pp').textContent='⏸ Pausa';
 document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));$('now').textContent='Elige una emisora';$('locs').innerHTML='';$('act').innerHTML='';$('msg').textContent='';toList()};
@@ -114,6 +133,6 @@ au.addEventListener('pause',()=>{if(au.src)$('pp').textContent='▶ Seguir'});
 au.addEventListener('playing',()=>{$('pp').textContent='⏸ Pausa'});
 try{const v=parseFloat(localStorage.getItem('vol'));if(!isNaN(v)){au.volume=v;$('vol').value=v}}catch(e){}
 $('vol').oninput=()=>{au.volume=+$('vol').value;try{localStorage.setItem('vol',$('vol').value)}catch(e){}};
-renderList();loadJSON().then(()=>{renderList();restore()});
+renderList();loadJSON().then(()=>{renderList();renderSpain();restore()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
