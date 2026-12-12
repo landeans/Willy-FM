@@ -21,7 +21,7 @@ details{background:#1b3f50;border-radius:12px;margin-bottom:8px;padding:0 12px}s
 <header><img src="icon-192.png" alt=""><h1>Willy FM</h1></header>
 <nav style="display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap"><button class="chip" id="eb"><svg width="22" height="15" viewBox="0 0 3 2" style="vertical-align:-2px;border-radius:2px"><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg> España</button><button class="chip" id="wb">🌍 Mundo</button><button class="chip" id="sb">🔎 Buscar</button></nav>
 <div id="srch" style="display:none;padding:0 16px 16px"><input id="q" placeholder="Nombre de la emisora (ej. Rock FM)" style="width:70%;padding:10px;border-radius:10px;border:0"> <button class="chip" id="go">Buscar</button><div id="res" style="margin-top:10px"></div></div>
-<div id="spain" style="display:none;padding:0 16px 16px"><input id="eq" placeholder="Filtrar emisoras de España (ej. Sevilla)" style="width:100%;padding:10px;border-radius:10px;border:0"><div id="er" style="margin-top:10px"></div></div>
+<div id="spain" style="display:none;padding:0 16px 16px"><select id="es" style="padding:10px;border-radius:10px;border:0;width:100%"><option value="">Todas las categorías…</option></select><input id="eq" placeholder="Filtrar por nombre (ej. Sevilla)" style="width:100%;padding:10px;border-radius:10px;border:0;margin-top:8px"><div id="er" style="margin-top:10px"></div></div>
 <div id="world" style="display:none;padding:0 16px 16px"><select id="wc" style="padding:10px;border-radius:10px;border:0;width:100%"><option value="">Elige un país…</option></select><input id="wq" placeholder="Filtrar por nombre (opcional)" style="width:100%;padding:10px;border-radius:10px;border:0;margin-top:8px"><div id="wr" style="margin-top:10px"></div></div>
 <div id="list"></div>
 <div id="cred">Emisoras locales: lista abierta de <a href="https://www.tdtchannels.com" target="_blank" rel="noopener">TDTChannels</a> y directorio <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. ↗ = se escucha desde la web de la emisora.</div>
@@ -96,14 +96,17 @@ function openSearch(q,cc){$('lp').style.display='none';show('srch');$('q').value
 
 
 /* ---- españa ---- */
-function renderSpain(){const f=$('eq').value.trim().toLowerCase(),R=$('er');R.innerHTML='';
-if(!SP.length){R.textContent='La lista de España no está disponible ahora mismo.';return}
-let any=false;SP.forEach(g=>{const gm=f&&g.a.toLowerCase().includes(f),list=g.c.filter(c=>!f||gm||c.n.toLowerCase().includes(f));if(!list.length)return;any=true;
-const d=document.createElement('details');if(f)d.open=true;const s=document.createElement('summary');s.textContent=g.a+' ('+list.length+')';d.appendChild(s);
-const w=document.createElement('div');w.className='w';
-list.slice().sort((x,y)=>x.n.localeCompare(y.n,'es')).forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.n+(c.stream?'':' ↗');b.onclick=()=>playExtra(c);w.appendChild(b)});
-d.appendChild(w);R.appendChild(d)});if(!any)R.textContent='Sin coincidencias.'}
-$('eb').onclick=()=>{toggle('spain');renderSpain()};$('eq').oninput=renderSpain;
+function renderSpain(){const S=$('es'),R=$('er'),f=$('eq').value.trim().toLowerCase();
+if(S.options.length<2&&SP.length)SP.forEach((g,k)=>{const o=document.createElement('option');o.value=k;o.textContent=g.a+' ('+g.c.length+')';S.appendChild(o)});
+R.innerHTML='';if(!SP.length){R.textContent='La lista de España no está disponible ahora mismo.';return}
+if(S.value===''&&!f){R.textContent='Elige una categoría o escribe un nombre para filtrar (por ejemplo, Sevilla).';return}
+const gs=S.value===''?SP:[SP[+S.value]];let any=false;
+gs.forEach(g=>{const list=g.c.filter(c=>!f||c.n.toLowerCase().includes(f));if(!list.length)return;any=true;
+const h=document.createElement('div');h.textContent=g.a+' ('+list.length+')';h.style.cssText='font-weight:700;margin:12px 0 6px;color:var(--hi)';R.appendChild(h);
+const w=document.createElement('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+list.slice().sort((x,y)=>x.n.localeCompare(y.n,'es')).forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.n+(c.stream?'':' ↗');b.onclick=()=>playExtra(c);w.appendChild(b)});R.appendChild(w)});
+if(!any)R.textContent='Sin coincidencias.'}
+$('eb').onclick=()=>{toggle('spain');renderSpain()};$('eq').oninput=renderSpain;$('es').onchange=renderSpain;
 /* ---- mundo ---- */
 let wLoaded=false,wt;
 $('wb').onclick=async()=>{toggle('world');
