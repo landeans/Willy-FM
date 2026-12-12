@@ -1,0 +1,35 @@
+name: Willy FM - lista de emisoras y revisión de enlaces
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Descargar la lista de TDTChannels
+        continue-on-error: true
+        run: curl -fsSL https://www.tdtchannels.com/lists/radio.json -o radio.json
+      - name: Guardar la lista si ha cambiado
+        run: |
+          if [ -f radio.json ]; then
+            git config user.name "willyfm-bot"
+            git config user.email "willyfm-bot@users.noreply.github.com"
+            git add radio.json
+            git diff --cached --quiet || (git commit -m "Actualizar radio.json" && git push)
+          fi
+      - run: node check-streams.mjs
+      - name: Avisar si hay enlaces caídos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f report.md ]; then
+            gh issue create --title "Enlaces caídos en Willy FM ($(date +%F))" --body-file report.md
+          fi
