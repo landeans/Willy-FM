@@ -3,10 +3,10 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#245268;--card:#1b3f50;--hi:#f2b84b;--tx:#eef4f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;padding-bottom:190px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;padding-bottom:250px}
 header{display:flex;align-items:center;gap:12px;padding:16px}header img{width:48px;border-radius:12px}h1{font-size:1.3rem;margin:0}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 16px}
-.st{background:var(--card);border:2px solid transparent;border-radius:14px;padding:18px 10px;text-align:center;font-weight:600;color:var(--tx);font-size:1rem;cursor:pointer}
+.st{background:var(--card);border:2px solid transparent;border-radius:14px;padding:28px 10px;text-align:center;font-weight:600;color:var(--tx);font-size:1.15rem;cursor:pointer}
 .st.on{border-color:var(--hi)}.st small{display:block;font-weight:400;opacity:.7;margin-top:4px}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#12303e;padding:12px 16px;border-top:2px solid var(--hi)}
 #now{font-weight:700}#msg{font-size:.85rem;opacity:.85;margin:4px 0}
@@ -22,7 +22,7 @@ a.go{display:inline-block;background:var(--hi);color:#12303e;font-weight:700;bor
 <div id="list"></div>
 <div id="cred">Emisoras locales: lista abierta de <a href="https://www.tdtchannels.com" target="_blank" rel="noopener">TDTChannels</a> y directorio <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. ↗ = se escucha desde la web de la emisora.</div>
 <div id="lp"><input id="lq" placeholder="Filtrar locales (ej. Sevilla)"> <button class="chip" id="lx">✕</button><div id="lr"></div></div>
-<div id="bar"><div id="now">Elige una emisora</div><div id="ctl" style="display:flex;gap:8px;margin:6px 0"><button class="chip" id="ls">☰ Emisoras</button><button class="chip" id="bk">⏮ Anterior</button><button class="chip" id="pp">⏸ Pausa</button><button class="chip" id="stp">⏹ Parar</button></div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
+<div id="bar"><div id="now">Elige una emisora</div><div id="ctl" style="display:flex;gap:8px;margin:6px 0"><button class="chip" id="ls">☰ Emisoras</button><button class="chip" id="bk">⏮ Anterior</button><button class="chip" id="pp">⏸ Pausa</button><button class="chip" id="stp">⏹ Parar</button></div><div id="vr" style="display:flex;align-items:center;gap:10px;margin:2px 0 6px"><span>🔈</span><input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="flex:1;accent-color:#f2b84b"><span>🔊</span></div><div id="msg"></div><div id="locs"></div><div id="act"></div><audio id="au"></audio></div>
 <script src="stations.js"></script>
 <script>
 const $=id=>document.getElementById(id),au=$('au'),hist=[];
@@ -90,6 +90,8 @@ $('stp').onclick=()=>{au.pause();au.removeAttribute('src');au.load();$('pp').tex
 document.querySelectorAll('.st').forEach(e=>e.classList.remove('on'));$('now').textContent='Elige una emisora';$('locs').innerHTML='';$('act').innerHTML='';$('msg').textContent='';toList()};
 au.addEventListener('pause',()=>{if(au.src)$('pp').textContent='▶ Seguir'});
 au.addEventListener('playing',()=>{$('pp').textContent='⏸ Pausa'});
+try{const v=parseFloat(localStorage.getItem('vol'));if(!isNaN(v)){au.volume=v;$('vol').value=v}}catch(e){}
+$('vol').oninput=()=>{au.volume=+$('vol').value;try{localStorage.setItem('vol',$('vol').value)}catch(e){}};
 renderList();loadJSON().then(()=>{renderList();restore()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
