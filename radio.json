@@ -3137,6 +3137,13 @@
               "options": [
                 {
                   "format": "stream",
+                  "url": "https://radio.grupoelixir.es:9006/stream",
+                  "geo2": null,
+                  "res": null,
+                  "lang": null
+                },
+                {
+                  "format": "stream",
                   "url": "https://radio.grupoelixir.es:9009/stream",
                   "geo2": null,
                   "res": null,
@@ -3144,7 +3151,7 @@
                 },
                 {
                   "format": "stream",
-                  "url": "https://radio.grupoelixir.es:9018/stream",
+                  "url": "https://radio.grupoelixir.es:9012/stream",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -3152,13 +3159,6 @@
                 {
                   "format": "stream",
                   "url": "https://radio.grupoelixir.es:9015/stream",
-                  "geo2": null,
-                  "res": null,
-                  "lang": null
-                },
-                {
-                  "format": "stream",
-                  "url": "https://radio.grupoelixir.es:9006/stream",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -3604,7 +3604,7 @@
               "options": [
                 {
                   "format": "stream",
-                  "url": "https://radio.almunecar360.com:8230/radio",
+                  "url": "https://radio.cadenaluna.com:8010/radio",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -4091,7 +4091,7 @@
             {
               "name": "SER Barbastro-Ainsa",
               "web": "https://cadenaser.com/radio-ainsa/",
-              "logo": "https://graph.facebook.com/RadioBarbastroyAinsa/picture?width=200&height=200",
+              "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSD21wEXzaDLe_v-irv0ifK6EDrNqiUCeqWkE5XIKkrlQ&s",
               "epg_id": null,
               "options": [
                 {
@@ -5073,7 +5073,7 @@
               "options": [
                 {
                   "format": "m3u8",
-                  "url": "https://5c0956165db0b.streamlock.net/radio/lancelot.stream_aac/playlist.m3u8",
+                  "url": "https://live.lancelot.tv/directo/lancelot.radio/1/index.m3u8",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -5217,7 +5217,7 @@
               "options": [
                 {
                   "format": "m3u8",
-                  "url": "https://5c0956165db0b.streamlock.net/radio/marca.stream_aac/playlist.m3u8",
+                  "url": "https://live.lancelot.tv/directo/radio.marca/1/index.m3u8",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -7100,7 +7100,7 @@
               "options": [
                 {
                   "format": "stream",
-                  "url": "https://topradio.uno/proxy/radiobriviesca/stream",
+                  "url": "https://radios.blumhost.es:8034/stream",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -7235,7 +7235,7 @@
             {
               "name": "3CatInfo",
               "web": "https://www.3cat.cat/3cat/directes/3catinfo-radio/",
-              "logo": "https://pbs.twimg.com/profile_images/1968163923477098496/blka6O_j_200x200.jpg",
+              "logo": "https://graph.facebook.com/3catinfo/picture?width=200&height=200",
               "epg_id": "CATInformacio.Radio",
               "options": [
                 {
@@ -10558,7 +10558,7 @@
             {
               "name": "Onda Cero Gandia",
               "web": "https://ondacerogandia.com",
-              "logo": "https://graph.facebook.com/ondacerogandia/picture?width=200&height=200",
+              "logo": "https://graph.facebook.com/ondacero/picture?width=200&height=200",
               "epg_id": null,
               "options": [
                 {
@@ -10850,8 +10850,8 @@
               "epg_id": null,
               "options": [
                 {
-                  "format": "mp3",
-                  "url": "https://radio1.serviciosderadio.com/listen/playradio/web.mp3",
+                  "format": "stream",
+                  "url": "https://icecast-eu-1.cdn.enetres.net/playradio",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -15427,7 +15427,7 @@
           "name": "Internacional",
           "channels": [
             {
-              "name": "Radio Exterior",
+              "name": "Radio Exterior RNE",
               "web": "https://www.rtve.es/play/radio/radio-exterior/",
               "logo": "https://graph.facebook.com/RadioExterior/picture?width=200&height=200",
               "epg_id": null,
@@ -16263,5 +16263,5 @@
       ]
     }
   ],
-  "updated": 1796597839
+  "updated": 1797549163
 }
