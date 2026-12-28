@@ -7132,7 +7132,7 @@
               "options": [
                 {
                   "format": "stream",
-                  "url": "https://topradio.uno:8006/stream",
+                  "url": "https://radio13.pro-fhi.net/radio/9007/stream",
                   "geo2": null,
                   "res": null,
                   "lang": null
@@ -16263,5 +16263,5 @@
       ]
     }
   ],
-  "updated": 1797549163
+  "updated": 1798133113
 }
